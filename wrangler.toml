@@ -5,7 +5,7 @@ compatibility_flags = ["nodejs_compat"]
 
 # Bắt buộc có run_worker_first để Worker chặn các route HTML/SEO thực hiện Edge SSR & Redirect 301
 [assets]
-directory = "./dist/client"
+directory = "./dist"
 binding = "ASSETS"
 not_found_handling = "none"
 run_worker_first = [
@@ -13,9 +13,14 @@ run_worker_first = [
   "/khoa-hoc/*",
   "/kien-thuc/*",
   "/sach",
+  "/coaching",
   "/lien-he",
   "/qua-tang",
   "/cam-on-dang-ky",
+  "/dang-nhap",
+  "/login",
+  "/community",
+  "/admin",
   "/api/*",
   "/sitemap.xml",
   "/robots.txt",

@@ -226,11 +226,18 @@ app.get('/media/*', async (c) => {
 
 app.get('*', async (c) => {
   if (c.env.ASSETS) {
-    const assetResponse = await c.env.ASSETS.fetch(c.req.raw);
+    const url = new URL(c.req.url);
+    const pathname = url.pathname;
+    let assetResponse = await c.env.ASSETS.fetch(c.req.raw);
+    const looksLikeStaticFile = /\.[a-z0-9]{1,8}$/i.test(pathname);
+    if (assetResponse.status === 404 && !looksLikeStaticFile) {
+      const indexUrl = new URL('/index.html', url.origin);
+      assetResponse = await c.env.ASSETS.fetch(new Request(indexUrl.toString(), { method: 'GET' }));
+    }
+
     const contentType = assetResponse.headers.get('content-type') ?? '';
     if (contentType.includes('text/html')) {
       const rawHtml = await assetResponse.text();
-      const pathname = new URL(c.req.url).pathname;
       const appUrl = c.env.APP_URL ?? COMPANY_INFO.domain;
       const seoMeta = resolvePublicSeoMeta(pathname, appUrl);
       const ssrHtml = injectEdgeSeoIntoHtml(rawHtml, seoMeta);
@@ -238,7 +245,7 @@ app.get('*', async (c) => {
       if (seoMeta.noindex) {
         headers.set('X-Robots-Tag', 'noindex, nofollow');
       }
-      return new Response(ssrHtml, { status: assetResponse.status, headers });
+      return new Response(ssrHtml, { status: 200, headers });
     }
     return assetResponse;
   }

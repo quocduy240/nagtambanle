@@ -1,0 +1,8 @@
+{
+  "name": "Nâng Tầm Bán Lẻ",
+  "description": "Nền tảng đào tạo vận hành chuỗi bán lẻ thực chiến, Coaching 1-1 và Cố vấn AI cùng chuyên gia Nguyễn Duy Linh.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

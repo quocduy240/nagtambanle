@@ -1,0 +1,135 @@
+name = "nangtambanle-platform-v2"
+main = "src/server/index.ts"
+compatibility_date = "2026-12-01"
+compatibility_flags = ["nodejs_compat"]
+
+# Bắt buộc có run_worker_first để Worker chặn các route HTML/SEO thực hiện Edge SSR & Redirect 301
+[assets]
+directory = "./dist/client"
+binding = "ASSETS"
+not_found_handling = "none"
+run_worker_first = [
+  "/",
+  "/khoa-hoc/*",
+  "/kien-thuc/*",
+  "/sach",
+  "/lien-he",
+  "/qua-tang",
+  "/cam-on-dang-ky",
+  "/api/*",
+  "/sitemap.xml",
+  "/robots.txt",
+  "/media/*"
+]
+
+[triggers]
+crons = ["0 2 * * *"] # 09:00 giờ VN hằng ngày: nhắc gia hạn khóa học + dọn đơn hết hạn
+
+# ============================================================================
+# MÔI TRƯỜNG STAGING (Branch: staging)
+# ============================================================================
+[env.staging]
+name = "nangtambanle-v2-staging"
+routes = [{ pattern = "staging.nangtambanle.com", custom_domain = true }]
+
+[env.staging.vars]
+ENVIRONMENT = "staging"
+APP_URL = "https://staging.nangtambanle.com"
+BANK_BIN = "970415"
+BANK_ACCOUNT_NO = "<STAGING_BANK_ACCOUNT_NO>"
+BANK_ACCOUNT_NAME = "CONG TY TNHH TU VAN NANG TAM BAN LE"
+
+[[env.staging.d1_databases]]
+binding = "DB"
+database_name = "nangtambanle-db-staging"
+database_id = "<STAGING_D1_DATABASE_ID>"
+migrations_dir = "drizzle/migrations"
+
+[[env.staging.r2_buckets]]
+binding = "STORAGE"
+bucket_name = "nangtambanle-assets-staging"
+
+[[env.staging.kv_namespaces]]
+binding = "CACHE_KV"
+id = "<STAGING_KV_NAMESPACE_ID>"
+
+[[env.staging.durable_objects.bindings]]
+name = "ORDER_ROOM"
+class_name = "OrderRoomDO"
+
+[[env.staging.migrations]]
+tag = "v1"
+new_sqlite_classes = ["OrderRoomDO"]
+
+[[env.staging.queues.producers]]
+binding = "NOTIFICATION_QUEUE"
+queue = "nangtambanle-notifications-staging"
+
+[[env.staging.queues.consumers]]
+queue = "nangtambanle-notifications-staging"
+max_batch_size = 10
+max_retries = 3
+
+[[env.staging.vectorize]]
+binding = "RETAIL_KNOWLEDGE_INDEX"
+index_name = "nangtambanle-retail-rag-staging"
+
+[[env.staging.analytics_engine_datasets]]
+binding = "FUNNEL_METRICS"
+dataset = "nangtambanle_funnel_staging"
+
+# ============================================================================
+# MÔI TRƯỜNG PRODUCTION (Branch: main)
+# ============================================================================
+[env.production]
+name = "nangtambanle-v2-prod"
+routes = [
+  { pattern = "nangtambanle.com", custom_domain = true },
+  { pattern = "www.nangtambanle.com", custom_domain = true }
+]
+
+[env.production.vars]
+ENVIRONMENT = "production"
+APP_URL = "https://nangtambanle.com"
+BANK_BIN = "970415"
+BANK_ACCOUNT_NO = "<PROD_BANK_ACCOUNT_NO>"
+BANK_ACCOUNT_NAME = "CONG TY TNHH TU VAN NANG TAM BAN LE"
+
+[[env.production.d1_databases]]
+binding = "DB"
+database_name = "nangtambanle-db-prod"
+database_id = "<PROD_D1_DATABASE_ID>"
+migrations_dir = "drizzle/migrations"
+
+[[env.production.r2_buckets]]
+binding = "STORAGE"
+bucket_name = "nangtambanle-assets-prod"
+
+[[env.production.kv_namespaces]]
+binding = "CACHE_KV"
+id = "<PROD_KV_NAMESPACE_ID>"
+
+[[env.production.durable_objects.bindings]]
+name = "ORDER_ROOM"
+class_name = "OrderRoomDO"
+
+[[env.production.migrations]]
+tag = "v1"
+new_sqlite_classes = ["OrderRoomDO"]
+
+[[env.production.queues.producers]]
+binding = "NOTIFICATION_QUEUE"
+queue = "nangtambanle-notifications-prod"
+
+[[env.production.queues.consumers]]
+queue = "nangtambanle-notifications-prod"
+max_batch_size = 10
+max_retries = 3
+
+[[env.production.vectorize]]
+binding = "RETAIL_KNOWLEDGE_INDEX"
+index_name = "nangtambanle-retail-rag"
+
+[[env.production.analytics_engine_datasets]]
+binding = "FUNNEL_METRICS"
+dataset = "nangtambanle_funnel_v2"

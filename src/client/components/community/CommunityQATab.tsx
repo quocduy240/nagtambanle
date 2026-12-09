@@ -25,18 +25,32 @@ interface ThreadItem {
   comments: CommentItem[];
 }
 
-export function CommunityQATab() {
+interface CommunityQATabProps {
+  initialTitle?: string;
+  initialCourseId?: string;
+}
+
+export function CommunityQATab({ initialTitle, initialCourseId }: CommunityQATabProps) {
   const { authFetch } = useAuth();
   const [threads, setThreads] = useState<ThreadItem[]>([]);
   const [loading, setLoading] = useState(true);
-  const [title, setTitle] = useState('');
+  const [title, setTitle] = useState(initialTitle ?? '');
   const [body, setBody] = useState('');
-  const [courseId, setCourseId] = useState<string>(INITIAL_COURSES[5]?.id ?? '');
+  const [courseId, setCourseId] = useState<string>(initialCourseId ?? INITIAL_COURSES[5]?.id ?? '');
   const [attachmentKey, setAttachmentKey] = useState<string>('');
   const [uploading, setUploading] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [replyDrafts, setReplyDrafts] = useState<Record<string, string>>({});
+
+  useEffect(() => {
+    if (initialTitle) {
+      setTitle(initialTitle);
+    }
+    if (initialCourseId) {
+      setCourseId(initialCourseId);
+    }
+  }, [initialTitle, initialCourseId]);
 
   const loadThreads = useCallback(async () => {
     setLoading(true);

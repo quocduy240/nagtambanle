@@ -1,11 +1,14 @@
 import { useEffect, useState } from 'react';
-import { INITIAL_COURSES } from '../../shared/constants/company';
+import { INITIAL_COURSES, type StoreCountRange } from '../../shared/constants/company';
 import type { CourseSummaryDto } from '../../shared/contracts/index';
 import { AuthProvider } from './AuthContext';
 import { RouterProvider, useRouter } from './Router';
 import { CheckoutVietQR } from '../components/CheckoutVietQR';
 import { MainLayout } from '../components/MainLayout';
-import { RetailAdvisorWidget } from '../components/ai/RetailAdvisorWidget';
+import {
+  RetailAdvisorWidget,
+  type ExternalAiAskRequest,
+} from '../components/ai/RetailAdvisorWidget';
 import { BlogPage } from '../pages/BlogPage';
 import { BookPage } from '../pages/BookPage';
 import { ContactPage } from '../pages/ContactPage';
@@ -28,6 +31,8 @@ function PlatformShell() {
   const [loadingCourses, setLoadingCourses] = useState(false);
   const [coursesError, setCoursesError] = useState<string | null>(null);
   const [selectedCourse, setSelectedCourse] = useState<CourseSummaryDto | null>(null);
+  const [aiAskRequest, setAiAskRequest] = useState<ExternalAiAskRequest | null>(null);
+  const [qaPrefill, setQaPrefill] = useState<{ title: string; courseId?: string } | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -58,6 +63,14 @@ function PlatformShell() {
     };
   }, []);
 
+  function handleAskAiAdvisor(prompt: string, storeScale: StoreCountRange) {
+    setAiAskRequest({
+      id: Date.now(),
+      prompt,
+      storeCountRange: storeScale,
+    });
+  }
+
   const featuredCourse = courses.find((c) => c.isFeatured) ?? courses[0] ?? null;
   const normalizedPath = pathname === '/' ? '/' : pathname.replace(/\/+$/, '');
 
@@ -69,6 +82,7 @@ function PlatformShell() {
           loadingCourses={loadingCourses}
           coursesError={coursesError}
           onSelectCourse={(course) => setSelectedCourse(course)}
+          onAskAiAdvisor={handleAskAiAdvisor}
         />
       );
     }
@@ -125,7 +139,19 @@ function PlatformShell() {
     }
 
     if (normalizedPath === '/community') {
-      return <StudentPortalPage communityTabContent={<CommunityQATab />} />;
+      return (
+        <StudentPortalPage
+          onAskQuestionAboutLesson={(lessonTitle, activeCourseId) => {
+            setQaPrefill({ title: `Thắc mắc bài "${lessonTitle}"`, courseId: activeCourseId });
+          }}
+          communityTabContent={
+            <CommunityQATab
+              initialTitle={qaPrefill?.title}
+              initialCourseId={qaPrefill?.courseId}
+            />
+          }
+        />
+      );
     }
 
     if (normalizedPath === '/admin') {
@@ -138,6 +164,7 @@ function PlatformShell() {
         loadingCourses={loadingCourses}
         coursesError={coursesError}
         onSelectCourse={(course) => setSelectedCourse(course)}
+        onAskAiAdvisor={handleAskAiAdvisor}
       />
     );
   }
@@ -156,6 +183,7 @@ function PlatformShell() {
         <RetailAdvisorWidget
           courses={courses}
           onSelectCourseForCheckout={(course) => setSelectedCourse(course)}
+          externalAskRequest={aiAskRequest}
         />
       )}
     </MainLayout>

@@ -47,7 +47,7 @@ export function CheckoutVietQR({ course, onClose }: CheckoutVietQRProps) {
   const [error, setError] = useState<string | null>(null);
   const [createdOrder, setCreatedOrder] = useState<OrderCreatedDto | null>(null);
   const [paymentChannelState, setPaymentChannelState] = useState<'connecting' | 'ws' | 'polling' | 'paid'>('connecting');
-  const [copiedCode, setCopiedCode] = useState(false);
+  const [copiedField, setCopiedField] = useState<'code' | 'account' | 'amount' | null>(null);
   const [qrLoadError, setQrLoadError] = useState(false);
   const redirectedRef = useRef(false);
 
@@ -187,16 +187,17 @@ export function CheckoutVietQR({ course, onClose }: CheckoutVietQRProps) {
     }
   }
 
-  async function copyOrderCode() {
-    if (!createdOrder) return;
+  async function copyValue(field: 'code' | 'account' | 'amount', text: string) {
     try {
-      await navigator.clipboard.writeText(createdOrder.orderCode);
-      setCopiedCode(true);
-      setTimeout(() => setCopiedCode(false), 2000);
+      await navigator.clipboard.writeText(text);
+      setCopiedField(field);
+      setTimeout(() => setCopiedField(null), 2000);
     } catch {
       // Clipboard fallback ignored
     }
   }
+
+  const checkoutStep = !createdOrder ? 1 : paymentChannelState === 'paid' ? 3 : 2;
 
   return (
     <div
@@ -224,6 +225,34 @@ export function CheckoutVietQR({ course, onClose }: CheckoutVietQRProps) {
         <p className="mt-1 font-mono text-sm font-semibold text-slate-700 tabular-nums">
           Học phí: {course.priceVnd.toLocaleString('vi-VN')}đ · Không thu phí giao nhận
         </p>
+
+        <ol
+          aria-label="Tiến trình đăng ký khóa học"
+          className="mt-4 grid grid-cols-3 gap-2 border-y border-stone-200 py-2.5 text-[11px]"
+        >
+          {[
+            { step: 1, label: '01. Thông tin kích hoạt' },
+            { step: 2, label: '02. Quét mã VietQR' },
+            { step: 3, label: '03. Kích hoạt ngay' },
+          ].map((item) => {
+            const active = checkoutStep === item.step;
+            const completed = checkoutStep > item.step;
+            return (
+              <li
+                key={item.step}
+                className={`font-mono font-semibold tabular-nums ${
+                  active
+                    ? 'text-amber-800'
+                    : completed
+                    ? 'text-emerald-700'
+                    : 'text-slate-400'
+                }`}
+              >
+                {item.label}
+              </li>
+            );
+          })}
+        </ol>
 
         {!createdOrder ? (
           <form onSubmit={handleSubmit} className="mt-5 space-y-4">
@@ -407,28 +436,52 @@ export function CheckoutVietQR({ course, onClose }: CheckoutVietQRProps) {
                   </span>
                 </div>
 
-                <dl className="space-y-2 rounded-lg border border-stone-200 bg-white p-3.5 text-xs text-slate-700">
+                <dl className="space-y-2.5 rounded-lg border border-stone-200 bg-white p-3.5 text-xs text-slate-700">
                   <div className="flex items-center justify-between gap-2">
                     <dt>Nội dung chuyển khoản:</dt>
                     <dd className="flex items-center gap-1.5">
                       <span className="font-mono font-bold text-slate-900">{createdOrder.orderCode}</span>
                       <button
                         type="button"
-                        onClick={copyOrderCode}
+                        onClick={() => void copyValue('code', createdOrder.orderCode)}
                         className="inline-flex items-center gap-1 rounded border border-stone-200 px-1.5 py-0.5 text-[11px] font-medium text-slate-700 hover:bg-stone-100 cursor-pointer"
                       >
                         <Copy className="h-3 w-3" aria-hidden="true" />
-                        {copiedCode ? 'Đã chép' : 'Chép'}
+                        {copiedField === 'code' ? 'Đã chép' : 'Chép'}
                       </button>
                     </dd>
                   </div>
-                  <div className="flex justify-between">
-                    <dt>Số tiền chính xác:</dt>
-                    <dd className="font-mono font-bold text-amber-800 tabular-nums">
-                      {createdOrder.amountVnd.toLocaleString('vi-VN')}đ
+                  <div className="flex items-center justify-between gap-2">
+                    <dt>Số tài khoản (VietinBank):</dt>
+                    <dd className="flex items-center gap-1.5">
+                      <span className="font-mono font-semibold text-slate-900 tabular-nums">0909982345</span>
+                      <button
+                        type="button"
+                        onClick={() => void copyValue('account', '0909982345')}
+                        className="inline-flex items-center gap-1 rounded border border-stone-200 px-1.5 py-0.5 text-[11px] font-medium text-slate-700 hover:bg-stone-100 cursor-pointer"
+                      >
+                        <Copy className="h-3 w-3" aria-hidden="true" />
+                        {copiedField === 'account' ? 'Đã chép' : 'Chép'}
+                      </button>
                     </dd>
                   </div>
-                  <div className="flex justify-between">
+                  <div className="flex items-center justify-between gap-2">
+                    <dt>Số tiền chính xác:</dt>
+                    <dd className="flex items-center gap-1.5">
+                      <span className="font-mono font-bold text-amber-800 tabular-nums">
+                        {createdOrder.amountVnd.toLocaleString('vi-VN')}đ
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => void copyValue('amount', String(createdOrder.amountVnd))}
+                        className="inline-flex items-center gap-1 rounded border border-stone-200 px-1.5 py-0.5 text-[11px] font-medium text-slate-700 hover:bg-stone-100 cursor-pointer"
+                      >
+                        <Copy className="h-3 w-3" aria-hidden="true" />
+                        {copiedField === 'amount' ? 'Đã chép' : 'Chép'}
+                      </button>
+                    </dd>
+                  </div>
+                  <div className="flex justify-between gap-2">
                     <dt>Đơn vị thụ hưởng:</dt>
                     <dd className="text-right font-medium text-slate-900">{COMPANY_INFO.legalName}</dd>
                   </div>

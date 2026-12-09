@@ -37,6 +37,7 @@ export function CourseDetailPage({
     () => fallbackCourses.find((c) => c.slug === slug) ?? null
   );
   const [modules, setModules] = useState<ModuleWithLessons[]>([]);
+  const [previewLesson, setPreviewLesson] = useState<LessonItem | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -45,6 +46,7 @@ export function CourseDetailPage({
     async function loadDetail() {
       setLoading(true);
       setError(null);
+      setPreviewLesson(null);
       try {
         const res = await fetch(`/api/courses/${encodeURIComponent(slug)}`);
         if (!res.ok) {
@@ -56,7 +58,8 @@ export function CourseDetailPage({
         };
         if (!cancelled && data.item) {
           setCourse(data.item);
-          setModules(Array.isArray(data.modules) ? data.modules : []);
+          const loadedModules = Array.isArray(data.modules) ? data.modules : [];
+          setModules(loadedModules);
         }
       } catch (err) {
         if (!cancelled) {
@@ -103,6 +106,10 @@ export function CourseDetailPage({
   if (!course) return null;
 
   const accessYears = course.accessDurationDays >= 730 ? '2 năm' : '1 năm';
+  const savingsVnd =
+    course.originalPriceVnd && course.originalPriceVnd > course.priceVnd
+      ? course.originalPriceVnd - course.priceVnd
+      : 0;
 
   return (
     <section className="bg-stone-50 py-12 sm:py-16">
@@ -126,6 +133,48 @@ export function CourseDetailPage({
             </h1>
             <p className="mt-3 text-base leading-relaxed text-slate-600">{course.subtitle}</p>
 
+            {previewLesson && (
+              <div
+                aria-live="polite"
+                className="mt-6 overflow-hidden rounded-xl border border-slate-800 bg-slate-900 p-5 text-white"
+              >
+                <div className="flex items-start justify-between gap-4">
+                  <div>
+                    <p className="font-mono text-xs font-semibold text-amber-300 tabular-nums">
+                      Bài giảng học thử miễn phí · {Math.round(previewLesson.durationSeconds / 60)} phút
+                    </p>
+                    <h2 className="mt-1 font-display text-lg font-bold text-white">
+                      {previewLesson.title}
+                    </h2>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setPreviewLesson(null)}
+                    className="rounded-lg border border-slate-700 px-2.5 py-1 text-xs font-medium text-stone-300 hover:bg-slate-800 cursor-pointer"
+                  >
+                    Đóng
+                  </button>
+                </div>
+
+                <p className="mt-3 text-xs leading-relaxed text-stone-300">
+                  Nội dung tóm tắt SOP thực chiến: hướng dẫn bóc tách chỉ số tại điểm bán, mẫu phân công trách nhiệm giữa Cửa hàng trưởng – Giám sát khu vực và bộ checklist kiểm tra đầu ca trước giờ mở cửa.
+                </p>
+
+                <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-slate-800 pt-4">
+                  <span className="font-mono text-[11px] text-stone-400">
+                    Stream ID: {previewLesson.videoStreamId}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => onSelectCourse(course)}
+                    className="rounded-lg bg-amber-600 px-4 py-2 text-xs font-semibold text-white hover:bg-amber-700 cursor-pointer"
+                  >
+                    Mở khóa toàn bộ {course.totalLessons} bài qua VietQR
+                  </button>
+                </div>
+              </div>
+            )}
+
             <div className="mt-8 space-y-5">
               <h2 className="font-display text-lg font-bold text-slate-900">
                 Đề cương bài giảng &amp; Tài nguyên thực hành
@@ -137,29 +186,41 @@ export function CourseDetailPage({
                     <h3 className="font-display text-sm font-bold text-slate-900">{mod.title}</h3>
                   </div>
                   <ul className="divide-y divide-stone-200">
-                    {mod.lessons.map((lesson) => (
-                      <li key={lesson.id} className="flex items-center justify-between gap-4 px-5 py-3.5 text-sm">
-                        <div className="flex items-start gap-2.5">
-                          {lesson.isFreePreview ? (
-                            <PlayCircle className="mt-0.5 h-4 w-4 shrink-0 text-amber-700" aria-hidden="true" />
-                          ) : (
-                            <Lock className="mt-0.5 h-4 w-4 shrink-0 text-slate-400" aria-hidden="true" />
-                          )}
-                          <div>
-                            <p className="font-medium text-slate-800">{lesson.title}</p>
-                            <p className="mt-0.5 text-xs text-slate-500 tabular-nums">
-                              {Math.round(lesson.durationSeconds / 60)} phút
-                              {lesson.resourceR2Key ? ' · Kèm biểu mẫu SOP/Checklist' : ''}
-                            </p>
+                    {mod.lessons.map((lesson) => {
+                      const isPreviewOpen = previewLesson?.id === lesson.id;
+                      return (
+                        <li
+                          key={lesson.id}
+                          className={`flex items-center justify-between gap-4 px-5 py-3.5 text-sm ${
+                            isPreviewOpen ? 'bg-amber-50/60' : ''
+                          }`}
+                        >
+                          <div className="flex items-start gap-2.5">
+                            {lesson.isFreePreview ? (
+                              <PlayCircle className="mt-0.5 h-4 w-4 shrink-0 text-amber-700" aria-hidden="true" />
+                            ) : (
+                              <Lock className="mt-0.5 h-4 w-4 shrink-0 text-slate-400" aria-hidden="true" />
+                            )}
+                            <div>
+                              <p className="font-medium text-slate-800">{lesson.title}</p>
+                              <p className="mt-0.5 text-xs text-slate-500 tabular-nums">
+                                {Math.round(lesson.durationSeconds / 60)} phút
+                                {lesson.resourceR2Key ? ' · Kèm biểu mẫu SOP/Checklist' : ''}
+                              </p>
+                            </div>
                           </div>
-                        </div>
-                        {lesson.isFreePreview && (
-                          <span className="shrink-0 text-xs font-semibold text-amber-800">
-                            Học thử
-                          </span>
-                        )}
-                      </li>
-                    ))}
+                          {lesson.isFreePreview && (
+                            <button
+                              type="button"
+                              onClick={() => setPreviewLesson(lesson)}
+                              className="shrink-0 rounded-lg border border-amber-700/30 bg-amber-50 px-3 py-1.5 text-xs font-semibold text-amber-900 transition-colors hover:bg-amber-100 cursor-pointer"
+                            >
+                              {isPreviewOpen ? 'Đang xem' : 'Học thử'}
+                            </button>
+                          )}
+                        </li>
+                      );
+                    })}
                   </ul>
                 </div>
               ))}
@@ -169,7 +230,7 @@ export function CourseDetailPage({
           <aside className="lg:col-span-5">
             <div className="sticky top-24 rounded-xl border border-stone-200 bg-white p-6">
               <p className="text-xs font-medium text-slate-500">Học phí ưu đãi</p>
-              <div className="mt-1 flex items-baseline gap-3">
+              <div className="mt-1 flex flex-wrap items-baseline gap-3">
                 <p className="font-mono text-2xl font-bold text-slate-900 tabular-nums">
                   {course.priceVnd.toLocaleString('vi-VN')}đ
                 </p>
@@ -179,6 +240,11 @@ export function CourseDetailPage({
                   </p>
                 )}
               </div>
+              {savingsVnd > 0 && (
+                <p className="mt-1 font-mono text-xs font-semibold text-amber-800 tabular-nums">
+                  Tiết kiệm ngay {savingsVnd.toLocaleString('vi-VN')}đ so với học phí gốc
+                </p>
+              )}
 
               <ul className="mt-5 space-y-2.5 border-y border-stone-200 py-4 text-xs text-slate-700">
                 <li className="flex items-center gap-2">

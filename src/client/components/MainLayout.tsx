@@ -11,12 +11,16 @@ interface MainLayoutProps {
   onQuickCheckoutFeatured?: () => void;
 }
 
-const PUBLIC_NAV_LINKS = [
+const DESKTOP_NAV_LINKS = [
   { path: '/khoa-hoc', label: 'Khóa học' },
   { path: '/sach', label: 'Sách CX' },
   { path: '/coaching', label: 'Coaching 1-1' },
   { path: '/kien-thuc', label: 'Kiến thức' },
   { path: '/qua-tang', label: 'Quà tặng' },
+] as const;
+
+const MOBILE_NAV_LINKS = [
+  ...DESKTOP_NAV_LINKS,
   { path: '/lien-he', label: 'Liên hệ' },
 ] as const;
 
@@ -53,7 +57,7 @@ export function MainLayout({ children }: MainLayoutProps) {
             aria-label="Điều hướng chính"
             className="hidden lg:flex items-center gap-6 text-sm font-medium text-slate-600"
           >
-            {PUBLIC_NAV_LINKS.map((item) => {
+            {DESKTOP_NAV_LINKS.map((item) => {
               const active = pathname === item.path || pathname.startsWith(`${item.path}/`);
               return (
                 <a
@@ -64,7 +68,7 @@ export function MainLayout({ children }: MainLayoutProps) {
                     handleNav(item.path);
                   }}
                   className={`whitespace-nowrap shrink-0 transition-colors hover:text-slate-900 hover:underline underline-offset-4 ${
-                    active ? 'font-semibold text-amber-800' : ''
+                    active ? 'font-semibold text-amber-800 underline' : ''
                   }`}
                 >
                   {item.label}
@@ -141,7 +145,7 @@ export function MainLayout({ children }: MainLayoutProps) {
             className="border-t border-stone-200 bg-white px-4 py-3 lg:hidden"
           >
             <div className="flex flex-col gap-1.5">
-              {PUBLIC_NAV_LINKS.map((item) => (
+              {MOBILE_NAV_LINKS.map((item) => (
                 <a
                   key={item.path}
                   href={item.path}
@@ -244,6 +248,18 @@ export function MainLayout({ children }: MainLayoutProps) {
                     className="text-stone-200 hover:text-white"
                   >
                     Tài liệu &amp; Checklist miễn phí
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href="/lien-he"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      handleNav('/lien-he');
+                    }}
+                    className="text-stone-200 hover:text-white"
+                  >
+                    Liên hệ &amp; Tư vấn 1-1
                   </a>
                 </li>
               </ul>

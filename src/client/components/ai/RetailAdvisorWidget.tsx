@@ -1,11 +1,18 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { ArrowRight, Bot, Send, X } from 'lucide-react';
 import { STORE_COUNT_RANGES, type StoreCountRange } from '../../../shared/constants/company';
 import type { CourseSummaryDto } from '../../../shared/contracts/index';
 
+export interface ExternalAiAskRequest {
+  id: number;
+  prompt: string;
+  storeCountRange: StoreCountRange;
+}
+
 interface RetailAdvisorWidgetProps {
   courses: CourseSummaryDto[];
   onSelectCourseForCheckout: (course: CourseSummaryDto) => void;
+  externalAskRequest?: ExternalAiAskRequest | null;
 }
 
 interface AdvisorResult {
@@ -23,6 +30,7 @@ const SAMPLE_QUESTIONS = [
 export function RetailAdvisorWidget({
   courses,
   onSelectCourseForCheckout,
+  externalAskRequest,
 }: RetailAdvisorWidgetProps) {
   const [open, setOpen] = useState(false);
   const [storeCountRange, setStoreCountRange] = useState<StoreCountRange>('3-5');
@@ -31,7 +39,7 @@ export function RetailAdvisorWidget({
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<AdvisorResult | null>(null);
 
-  async function submitQuestion(text: string) {
+  async function submitQuestion(text: string, rangeOverride?: StoreCountRange) {
     if (text.trim().length < 5) {
       setError('Vui lòng mô tả bài toán vận hành cụ thể hơn (tối thiểu 5 ký tự).');
       return;
@@ -45,7 +53,7 @@ export function RetailAdvisorWidget({
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           question: text.trim(),
-          storeCountRange,
+          storeCountRange: rangeOverride ?? storeCountRange,
         }),
       });
       const data = (await response.json()) as {
@@ -65,6 +73,14 @@ export function RetailAdvisorWidget({
     }
   }
 
+  useEffect(() => {
+    if (!externalAskRequest) return;
+    setOpen(true);
+    setStoreCountRange(externalAskRequest.storeCountRange);
+    setQuestion(externalAskRequest.prompt);
+    void submitQuestion(externalAskRequest.prompt, externalAskRequest.storeCountRange);
+  }, [externalAskRequest?.id]);
+
   function handleFormSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     void submitQuestion(question);
@@ -75,15 +91,16 @@ export function RetailAdvisorWidget({
     : null;
 
   return (
-    <div className="fixed bottom-5 right-5 z-40">
+    <div className="fixed bottom-4 right-4 z-40 sm:bottom-5 sm:right-5">
       {!open ? (
         <button
           type="button"
           onClick={() => setOpen(true)}
-          className="inline-flex items-center gap-2 rounded-full bg-slate-900 px-4 py-3 text-xs font-semibold text-white shadow-lg transition-colors hover:bg-slate-800 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-700"
+          className="inline-flex items-center gap-2 rounded-full bg-slate-900 px-3.5 py-2.5 text-xs font-semibold text-white shadow-lg transition-colors hover:bg-slate-800 sm:px-4 sm:py-3 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-700"
         >
           <Bot className="h-4 w-4 text-amber-400" aria-hidden="true" />
-          <span>Hỏi Trợ lý Bán Lẻ AI</span>
+          <span className="sm:hidden">Trợ lý AI</span>
+          <span className="hidden sm:inline">Hỏi Trợ lý Bán Lẻ AI</span>
         </button>
       ) : (
         <section

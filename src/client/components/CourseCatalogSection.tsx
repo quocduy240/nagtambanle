@@ -109,69 +109,130 @@ export function CourseCatalogSection({
           {filteredCourses.map((course) => {
             const accessYears = course.accessDurationDays >= 730 ? '2 năm' : '1 năm';
             const hours = Math.round(course.totalMinutes / 60);
+            const savingsVnd =
+              course.originalPriceVnd && course.originalPriceVnd > course.priceVnd
+                ? course.originalPriceVnd - course.priceVnd
+                : 0;
+            const featured = course.isFeatured;
+
             return (
               <article
                 key={course.id}
-                className={`flex flex-col justify-between rounded-xl border p-6 transition-colors ${
-                  course.isFeatured ? 'border-amber-700 bg-white' : 'border-stone-200 bg-white'
+                className={`flex flex-col justify-between rounded-xl border p-6 transition-all duration-150 hover:-translate-y-0.5 ${
+                  featured
+                    ? 'order-first md:col-span-2 lg:col-span-3 lg:flex-row lg:items-center lg:gap-8 border-slate-900 bg-slate-900 text-white'
+                    : 'border-stone-200 bg-white text-slate-900 hover:border-stone-300'
                 }`}
               >
-                <div>
-                  <div className="flex items-center gap-2 text-xs text-slate-500">
-                    <span className="font-medium text-amber-800">{TIER_LABELS[course.tier]}</span>
+                <div className={featured ? 'lg:flex-1' : ''}>
+                  <div
+                    className={`flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs ${
+                      featured ? 'text-stone-300' : 'text-slate-500'
+                    }`}
+                  >
+                    <span className={`font-medium ${featured ? 'text-amber-300' : 'text-amber-800'}`}>
+                      {TIER_LABELS[course.tier]}
+                    </span>
                     <span aria-hidden="true">·</span>
                     <span>{course.targetStoreRange}</span>
-                    {course.isFeatured && (
+                    {featured && (
                       <>
                         <span aria-hidden="true">·</span>
-                        <span className="font-semibold text-slate-900">Khuyên dùng</span>
+                        <span className="font-semibold text-white">Khuyên dùng</span>
                       </>
                     )}
                   </div>
 
-                  <h3 className="mt-2 font-display text-lg font-bold text-slate-900">
+                  <h3 className={`mt-2 font-display font-bold ${featured ? 'text-xl sm:text-2xl' : 'text-lg'}`}>
                     <a
                       href={`/khoa-hoc/${course.slug}`}
                       onClick={(e) => {
                         e.preventDefault();
                         navigate(`/khoa-hoc/${course.slug}`);
                       }}
-                      className="hover:text-amber-800 hover:underline underline-offset-4"
+                      className={`underline-offset-4 hover:underline ${
+                        featured ? 'text-white hover:text-amber-300' : 'text-slate-900 hover:text-amber-800'
+                      }`}
                     >
                       {course.title}
                     </a>
                   </h3>
-                  <p className="mt-2 text-sm leading-relaxed text-slate-600">{course.subtitle}</p>
+                  <p
+                    className={`mt-2 text-sm leading-relaxed ${
+                      featured ? 'max-w-2xl text-stone-300' : 'text-slate-600'
+                    }`}
+                  >
+                    {course.subtitle}
+                  </p>
 
-                  <div className="mt-4 flex flex-wrap items-center gap-4 text-xs text-slate-600 tabular-nums">
+                  <div
+                    className={`mt-4 flex flex-wrap items-center gap-4 text-xs tabular-nums ${
+                      featured ? 'text-stone-300' : 'text-slate-600'
+                    }`}
+                  >
                     <span className="inline-flex items-center gap-1.5">
-                      <Check className="h-3.5 w-3.5 text-amber-700" aria-hidden="true" />
+                      <Check
+                        className={`h-3.5 w-3.5 ${featured ? 'text-amber-400' : 'text-amber-700'}`}
+                        aria-hidden="true"
+                      />
                       {course.totalLessons} bài giảng
                     </span>
                     <span className="inline-flex items-center gap-1.5">
-                      <Clock className="h-3.5 w-3.5 text-amber-700" aria-hidden="true" />
+                      <Clock
+                        className={`h-3.5 w-3.5 ${featured ? 'text-amber-400' : 'text-amber-700'}`}
+                        aria-hidden="true"
+                      />
                       {hours} giờ · Truy cập {accessYears}
                     </span>
                   </div>
                 </div>
 
-                <div className="mt-6 flex items-end justify-between border-t border-stone-200 pt-4">
-                  <div>
-                    <p className="font-mono text-xl font-bold text-slate-900 tabular-nums">
+                <div
+                  className={`mt-6 flex items-end justify-between border-t pt-4 ${
+                    featured
+                      ? 'border-slate-800 lg:mt-0 lg:min-w-[300px] lg:flex-col lg:items-end lg:border-t-0 lg:border-l lg:pl-8 lg:pt-0'
+                      : 'border-stone-200'
+                  }`}
+                >
+                  <div className={featured ? 'lg:text-right' : ''}>
+                    <p
+                      className={`font-mono font-bold tabular-nums ${
+                        featured ? 'text-2xl text-white' : 'text-xl text-slate-900'
+                      }`}
+                    >
                       {formatVnd(course.priceVnd)}
                     </p>
-                    {course.originalPriceVnd && (
-                      <p className="font-mono text-xs text-slate-400 line-through tabular-nums">
-                        {formatVnd(course.originalPriceVnd)}
-                      </p>
-                    )}
+                    <div className={`mt-0.5 flex flex-wrap items-center gap-2 ${featured ? 'lg:justify-end' : ''}`}>
+                      {course.originalPriceVnd && (
+                        <p
+                          className={`font-mono text-xs line-through tabular-nums ${
+                            featured ? 'text-stone-400' : 'text-slate-400'
+                          }`}
+                        >
+                          {formatVnd(course.originalPriceVnd)}
+                        </p>
+                      )}
+                      {savingsVnd > 0 && (
+                        <p
+                          className={`font-mono text-[11px] font-semibold tabular-nums ${
+                            featured ? 'text-amber-300' : 'text-amber-800'
+                          }`}
+                        >
+                          Tiết kiệm {formatVnd(savingsVnd)}
+                        </p>
+                      )}
+                    </div>
                   </div>
 
-                  <div className="flex items-center gap-2">
+                  <div className={`flex items-center gap-2 ${featured ? 'lg:mt-4' : ''}`}>
                     <button
                       type="button"
                       onClick={() => navigate(`/khoa-hoc/${course.slug}`)}
-                      className="rounded-lg border border-stone-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-stone-100 whitespace-nowrap shrink-0 cursor-pointer"
+                      className={`rounded-lg border px-3 py-2 text-xs font-semibold whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
+                        featured
+                          ? 'border-slate-700 bg-slate-800 text-stone-100 hover:bg-slate-700'
+                          : 'border-stone-200 bg-white text-slate-700 hover:bg-stone-100'
+                      }`}
                     >
                       Chi tiết
                     </button>
@@ -179,8 +240,8 @@ export function CourseCatalogSection({
                       type="button"
                       onClick={() => onSelectCourse(course)}
                       className={`rounded-lg px-3.5 py-2 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                        course.isFeatured
-                          ? 'bg-amber-700 text-white hover:bg-amber-800'
+                        featured
+                          ? 'bg-amber-600 text-white hover:bg-amber-700'
                           : 'bg-slate-900 text-white hover:bg-slate-800'
                       }`}
                     >

@@ -1,13 +1,23 @@
 import { useState } from 'react';
-import { ArrowRight, Building2 } from 'lucide-react';
+import { ArrowRight, Building2, Compass } from 'lucide-react';
 import { CLIENT_BRAND_LOGOS, FOUNDER_PROFILE } from '../../shared/constants/company';
+import { useRouter } from '../app/Router';
 
 interface HeroSectionProps {
   onSelectPrimaryAction: () => void;
+  onJumpToDiagnostic?: () => void;
 }
 
-export function HeroSection({ onSelectPrimaryAction }: HeroSectionProps) {
+const PROOF_METRICS = [
+  { value: '21+ năm', label: 'Điều hành thực chiến tại chuỗi bán lẻ' },
+  { value: '15+ chuỗi', label: 'Hệ thống đầu ngành đã trực tiếp cố vấn' },
+  { value: '7 lộ trình', label: 'Chuẩn hóa theo quy mô 1 đến 20+ cửa hàng' },
+  { value: '24/7', label: 'Kích hoạt lớp học tự động qua VietQR' },
+] as const;
+
+export function HeroSection({ onSelectPrimaryAction, onJumpToDiagnostic }: HeroSectionProps) {
   const [heroImgFailed, setHeroImgFailed] = useState(false);
+  const { navigate } = useRouter();
 
   return (
     <section className="border-b border-stone-200 bg-stone-50">
@@ -31,26 +41,39 @@ export function HeroSection({ onSelectPrimaryAction }: HeroSectionProps) {
               </p>
             </div>
 
-            <div className="mt-8 flex flex-wrap items-center gap-4">
-              <button
-                type="button"
-                onClick={onSelectPrimaryAction}
-                className="inline-flex items-center gap-2 rounded-lg bg-amber-700 px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-amber-800 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-700"
-              >
-                <span>Chọn lộ trình khóa học</span>
-                <ArrowRight className="h-4 w-4" aria-hidden="true" />
-              </button>
+            <div className="mt-8 space-y-4">
+              <div className="flex flex-wrap items-center gap-3">
+                <button
+                  type="button"
+                  onClick={onSelectPrimaryAction}
+                  className="inline-flex items-center gap-2 rounded-lg bg-amber-700 px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-amber-800 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-700"
+                >
+                  <span>Chọn lộ trình khóa học</span>
+                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                </button>
 
-              <a
-                href="/coaching"
-                onClick={(e) => {
-                  e.preventDefault();
-                  onSelectPrimaryAction();
-                }}
-                className="inline-flex items-center justify-center rounded-lg border border-stone-300 bg-white px-5 py-3 text-sm font-semibold text-slate-800 transition-colors hover:bg-stone-100 whitespace-nowrap shrink-0"
-              >
-                Xem lộ trình &amp; Coaching
-              </a>
+                <a
+                  href="/coaching"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    navigate('/coaching');
+                  }}
+                  className="inline-flex items-center justify-center rounded-lg border border-stone-300 bg-white px-5 py-3 text-sm font-semibold text-slate-800 transition-colors hover:bg-stone-100 whitespace-nowrap shrink-0"
+                >
+                  Đặt lịch Coaching 1-1
+                </a>
+              </div>
+
+              {onJumpToDiagnostic && (
+                <button
+                  type="button"
+                  onClick={onJumpToDiagnostic}
+                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700 hover:text-amber-800 hover:underline underline-offset-4 cursor-pointer"
+                >
+                  <Compass className="h-3.5 w-3.5 text-amber-700" aria-hidden="true" />
+                  <span>Chẩn đoán nhanh 5 nút thắt chuỗi trong 30 giây →</span>
+                </button>
+              )}
             </div>
           </div>
 
@@ -88,7 +111,18 @@ export function HeroSection({ onSelectPrimaryAction }: HeroSectionProps) {
           </div>
         </div>
 
-        <div className="mt-12 border-t border-stone-200 pt-8">
+        <dl className="mt-10 grid grid-cols-2 gap-6 border-t border-stone-200 pt-8 sm:grid-cols-4">
+          {PROOF_METRICS.map((item) => (
+            <div key={item.value} className="space-y-1">
+              <dt className="font-mono text-2xl font-bold tracking-tight text-slate-900 tabular-nums">
+                {item.value}
+              </dt>
+              <dd className="text-xs leading-relaxed text-slate-600">{item.label}</dd>
+            </div>
+          ))}
+        </dl>
+
+        <div className="mt-8 border-t border-stone-200 pt-7">
           <p className="text-xs font-medium text-slate-500">
             Dấu ấn điều hành và cố vấn tại 15+ hệ thống bán lẻ &amp; dịch vụ hàng đầu
           </p>

@@ -1,4 +1,4 @@
-import { sql } from 'drizzle-orm';
+import { relations, sql } from 'drizzle-orm';
 import { index, integer, primaryKey, sqliteTable, text, uniqueIndex } from 'drizzle-orm/sqlite-core';
 
 const utcNow = sql`(strftime('%Y-%m-%dT%H:%M:%SZ', 'now'))`;
@@ -149,6 +149,7 @@ export const orders = sqliteTable(
       .notNull()
       .default('pending'),
     qrUrl: text('qr_url'),
+    vatInvoiceJson: text('vat_invoice_json'),
     paidAt: text('paid_at'),
     expiresAt: text('expires_at').notNull(),
     createdAt: text('created_at').notNull().default(utcNow),
@@ -256,3 +257,54 @@ export const coachingLeads = sqliteTable('coaching_leads', {
     .default('new'),
   createdAt: text('created_at').notNull().default(utcNow),
 });
+
+export const aiKnowledgeDocs = sqliteTable('ai_knowledge_docs', {
+  id: text('id').primaryKey(),
+  sourceType: text('source_type', { enum: ['book', 'case_study', 'youtube'] }).notNull(),
+  sourceUrl: text('source_url'),
+  title: text('title').notNull(),
+  chunkCount: integer('chunk_count').notNull().default(0),
+  indexedAt: text('indexed_at').notNull().default(utcNow),
+});
+
+// Drizzle Relations
+export const postsRelations = relations(posts, ({ one }) => ({
+  category: one(categories, { fields: [posts.categoryId], references: [categories.id] }),
+  author: one(authors, { fields: [posts.authorId], references: [authors.id] }),
+}));
+
+export const coursesRelations = relations(courses, ({ many }) => ({
+  modules: many(courseModules),
+  enrollments: many(enrollments),
+}));
+
+export const courseModulesRelations = relations(courseModules, ({ one, many }) => ({
+  course: one(courses, { fields: [courseModules.courseId], references: [courses.id] }),
+  lessons: many(lessons),
+}));
+
+export const lessonsRelations = relations(lessons, ({ one }) => ({
+  module: one(courseModules, { fields: [lessons.moduleId], references: [courseModules.id] }),
+}));
+
+export const ordersRelations = relations(orders, ({ one }) => ({
+  user: one(users, { fields: [orders.userId], references: [users.id] }),
+  course: one(courses, { fields: [orders.courseId], references: [courses.id] }),
+}));
+
+export const enrollmentsRelations = relations(enrollments, ({ one }) => ({
+  user: one(users, { fields: [enrollments.userId], references: [users.id] }),
+  course: one(courses, { fields: [enrollments.courseId], references: [courses.id] }),
+  order: one(orders, { fields: [enrollments.orderId], references: [orders.id] }),
+}));
+
+export const communityThreadsRelations = relations(communityThreads, ({ one, many }) => ({
+  author: one(users, { fields: [communityThreads.authorUserId], references: [users.id] }),
+  course: one(courses, { fields: [communityThreads.courseId], references: [courses.id] }),
+  comments: many(communityComments),
+}));
+
+export const communityCommentsRelations = relations(communityComments, ({ one }) => ({
+  thread: one(communityThreads, { fields: [communityComments.threadId], references: [communityThreads.id] }),
+  author: one(users, { fields: [communityComments.authorUserId], references: [users.id] }),
+}));

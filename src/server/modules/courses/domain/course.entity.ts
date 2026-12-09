@@ -12,6 +12,7 @@ export interface CourseEntity {
   accessDurationDays: number;
   totalLessons: number;
   totalMinutes: number;
+  zaloGroupUrl?: string | null;
   isFeatured: boolean;
 }
 

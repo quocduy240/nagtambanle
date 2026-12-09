@@ -73,7 +73,7 @@ async function startServer() {
   const expressApp = express();
   const bindings = buildLocalBindings();
 
-  expressApp.use(['/api', '/robots.txt', '/sitemap.xml'], async (req, res, next) => {
+  expressApp.use(['/api', '/robots.txt', '/sitemap.xml', '/media'], async (req, res, next) => {
     try {
       const webReq = await toWebRequest(req);
       const webRes = await honoApp.fetch(webReq, bindings);

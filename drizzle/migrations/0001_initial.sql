@@ -142,6 +142,7 @@ CREATE TABLE IF NOT EXISTS orders (
   payment_method TEXT NOT NULL DEFAULT 'vietqr' CHECK (payment_method IN ('vietqr', 'bank_transfer', 'manual')),
   payment_status TEXT NOT NULL DEFAULT 'pending' CHECK (payment_status IN ('pending', 'paid', 'expired', 'refunded')),
   qr_url TEXT,
+  vat_invoice_json TEXT,
   paid_at TEXT,
   expires_at TEXT NOT NULL,
   created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ', 'now'))
@@ -222,4 +223,13 @@ CREATE TABLE IF NOT EXISTS coaching_leads (
   pain_point TEXT,
   status TEXT NOT NULL DEFAULT 'new' CHECK (status IN ('new', 'contacted', 'scheduled', 'closed')),
   created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ', 'now'))
+);
+
+CREATE TABLE IF NOT EXISTS ai_knowledge_docs (
+  id TEXT PRIMARY KEY,
+  source_type TEXT NOT NULL CHECK (source_type IN ('book', 'case_study', 'youtube')),
+  source_url TEXT,
+  title TEXT NOT NULL,
+  chunk_count INTEGER NOT NULL DEFAULT 0,
+  indexed_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ', 'now'))
 );

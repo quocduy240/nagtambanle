@@ -42,10 +42,14 @@ export function HeroSection({ onSelectPrimaryAction }: HeroSectionProps) {
               </button>
 
               <a
-                href="#coaching"
+                href="/coaching"
+                onClick={(e) => {
+                  e.preventDefault();
+                  onSelectPrimaryAction();
+                }}
                 className="inline-flex items-center justify-center rounded-lg border border-stone-300 bg-white px-5 py-3 text-sm font-semibold text-slate-800 transition-colors hover:bg-stone-100 whitespace-nowrap shrink-0"
               >
-                Đặt lịch Coaching 1-1
+                Xem lộ trình &amp; Coaching
               </a>
             </div>
           </div>

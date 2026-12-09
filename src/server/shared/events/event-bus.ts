@@ -17,8 +17,8 @@ export type OrderPaidEvent = DomainEvent<
   }
 >;
 
-export type CoachingLeadCreatedEvent = DomainEvent<
-  'crm.coaching_lead_created',
+export type LeadCreatedEvent = DomainEvent<
+  'lead.created',
   {
     leadId: string;
     fullName: string;
@@ -27,15 +27,27 @@ export type CoachingLeadCreatedEvent = DomainEvent<
   }
 >;
 
-export type AppDomainEvent = OrderPaidEvent | CoachingLeadCreatedEvent;
+export type PostPublishedEvent = DomainEvent<
+  'post.published',
+  {
+    postId: string;
+    slug: string;
+    title: string;
+  }
+>;
+
+export type AppDomainEvent = OrderPaidEvent | LeadCreatedEvent | PostPublishedEvent;
 export type EventHandler<TEvent extends DomainEvent = AppDomainEvent> = (
   event: TEvent
 ) => Promise<void> | void;
 
-export class InMemoryEventBus {
+export class EventBus {
   private readonly handlers = new Map<string, EventHandler<DomainEvent>[]>();
 
-  subscribe<TEvent extends DomainEvent>(eventType: TEvent['type'], handler: EventHandler<TEvent>): () => void {
+  subscribe<TEvent extends DomainEvent>(
+    eventType: TEvent['type'],
+    handler: EventHandler<TEvent>
+  ): () => void {
     const existing = this.handlers.get(eventType) ?? [];
     const wrapped = handler as EventHandler<DomainEvent>;
     this.handlers.set(eventType, [...existing, wrapped]);
@@ -56,3 +68,7 @@ export class InMemoryEventBus {
     }
   }
 }
+
+export const InMemoryEventBus = EventBus;
+export type InMemoryEventBus = EventBus;
+export const globalEventBus = new EventBus();

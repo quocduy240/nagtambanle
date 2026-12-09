@@ -1,0 +1,33 @@
+{
+  "id": "/",
+  "name": "Nâng Tầm Bán Lẻ — Cổng Học Viên Chuỗi",
+  "short_name": "Nâng Tầm",
+  "description": "Cổng học tập chuẩn hóa vận hành chuỗi bán lẻ, tra cứu SOP offline tại cửa hàng và Trợ lý Bán Lẻ AI.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#fafaf9",
+  "theme_color": "#0f172a",
+  "lang": "vi",
+  "icons": [
+    {
+      "src": "/pwa-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/pwa-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/pwa-maskable-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

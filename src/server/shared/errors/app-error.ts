@@ -41,3 +41,9 @@ export class ConflictError extends AppError {
     super(message, 409, 'CONFLICT');
   }
 }
+
+export class RateLimitError extends AppError {
+  constructor(message = 'Bạn thao tác quá nhanh, vui lòng thử lại sau ít phút') {
+    super(message, 429, 'RATE_LIMIT_EXCEEDED');
+  }
+}

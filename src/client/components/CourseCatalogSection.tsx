@@ -2,6 +2,8 @@ import { useMemo, useState } from 'react';
 import { Check, Clock } from 'lucide-react';
 import type { CourseTier } from '../../shared/constants/company';
 import type { CourseSummaryDto } from '../../shared/contracts/index';
+import { useRouter } from '../app/Router';
+import { CourseComparisonMatrix } from './CourseComparisonMatrix';
 
 interface CourseCatalogSectionProps {
   courses: CourseSummaryDto[];
@@ -38,6 +40,7 @@ export function CourseCatalogSection({
   onSelectCourse,
   onScrollToCoaching,
 }: CourseCatalogSectionProps) {
+  const { navigate } = useRouter();
   const [activeFilter, setActiveFilter] = useState<'all' | CourseTier>('all');
 
   const filteredCourses = useMemo(() => {
@@ -88,72 +91,11 @@ export function CourseCatalogSection({
           </div>
         </div>
 
-        {/* Comparison Table */}
-        <div className="mt-8 overflow-x-auto rounded-xl border border-stone-200 bg-white">
-          <table className="w-full min-w-[760px] border-collapse text-left text-sm">
-            <thead>
-              <tr className="border-b border-stone-200 bg-stone-50 text-xs font-semibold text-slate-700">
-                <th className="px-4 py-3.5">Tiêu chí so sánh</th>
-                <th className="px-4 py-3.5">Nâng Tầm Bán Lẻ – Cơ bản</th>
-                <th className="px-4 py-3.5">Chuyên đề Nâng cao</th>
-                <th className="px-4 py-3.5 text-amber-900 bg-amber-50/70">
-                  Combo VIP 10 tuần · Khuyên dùng
-                </th>
-                <th className="px-4 py-3.5">Coaching 1-1 / 1-4</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-stone-200 text-slate-700">
-              <tr>
-                <td className="px-4 py-3 font-medium text-slate-900">Quy mô phù hợp</td>
-                <td className="px-4 py-3">1–2 cửa hàng, mới khởi tạo</td>
-                <td className="px-4 py-3">2–5 cửa hàng, vướng 1 mảng cụ thể</td>
-                <td className="px-4 py-3 bg-amber-50/35 font-medium text-slate-900">
-                  3–19+ cửa hàng, chuẩn hóa toàn diện
-                </td>
-                <td className="px-4 py-3">Chuỗi mở rộng nhanh, cần giải pháp riêng</td>
-              </tr>
-              <tr>
-                <td className="px-4 py-3 font-medium text-slate-900">Bài toán giải quyết</td>
-                <td className="px-4 py-3">Tư duy nền tảng &amp; mô hình kinh doanh</td>
-                <td className="px-4 py-3">Gỡ nút thắt CX, SOP, tồn kho hoặc mặt bằng</td>
-                <td className="px-4 py-3 bg-amber-50/35">
-                  Đồng bộ cả 3 trụ cột: 11 bước CX, Hàng hóa, Công ca &amp; Lương
-                </td>
-                <td className="px-4 py-3">Tháo gỡ trực tiếp tổ chức, tài chính &amp; nhân chuỗi</td>
-              </tr>
-              <tr>
-                <td className="px-4 py-3 font-medium text-slate-900">Hình thức &amp; Thời hạn</td>
-                <td className="px-4 py-3">Video quay sẵn · 1 năm</td>
-                <td className="px-4 py-3">Video quay sẵn · 1–2 năm</td>
-                <td className="px-4 py-3 bg-amber-50/35">Video (1 năm) + lộ trình 10 tuần</td>
-                <td className="px-4 py-3">Kèm cặp trực tiếp 1-1 hoặc nhóm nhỏ 1-4</td>
-              </tr>
-              <tr>
-                <td className="px-4 py-3 font-medium text-slate-900">Tài nguyên &amp; Đồng hành</td>
-                <td className="px-4 py-3">Tài liệu cơ bản + Cộng đồng kín</td>
-                <td className="px-4 py-3">Form, checklist, case study + Zalo</td>
-                <td className="px-4 py-3 bg-amber-50/35">Full Template + 12 buổi Zoom Q&amp;A</td>
-                <td className="px-4 py-3">Audit vận hành trực tiếp cùng Nguyễn Duy Linh</td>
-              </tr>
-              <tr>
-                <td className="px-4 py-3 font-medium text-slate-900">Học phí công khai</td>
-                <td className="px-4 py-3 font-mono font-semibold text-slate-900 tabular-nums">
-                  2.900.000đ
-                </td>
-                <td className="px-4 py-3 font-mono font-semibold text-slate-900 tabular-nums">
-                  3.900.000đ – 4.900.000đ
-                </td>
-                <td className="px-4 py-3 bg-amber-50/35 font-mono font-bold text-amber-900 tabular-nums">
-                  12.900.000đ (Tiết kiệm 31%)
-                </td>
-                <td className="px-4 py-3 font-medium text-slate-900">Liên hệ đánh giá hồ sơ</td>
-              </tr>
-            </tbody>
-          </table>
+        <div className="mt-8">
+          <CourseComparisonMatrix />
         </div>
 
-        {/* Course Cards */}
-        {loading && (
+        {loading && courses.length === 0 && (
           <p className="mt-8 text-sm text-slate-600">Đang tải danh sách khóa học...</p>
         )}
 
@@ -171,9 +113,7 @@ export function CourseCatalogSection({
               <article
                 key={course.id}
                 className={`flex flex-col justify-between rounded-xl border p-6 transition-colors ${
-                  course.isFeatured
-                    ? 'border-amber-700 bg-white'
-                    : 'border-stone-200 bg-white'
+                  course.isFeatured ? 'border-amber-700 bg-white' : 'border-stone-200 bg-white'
                 }`}
               >
                 <div>
@@ -190,7 +130,16 @@ export function CourseCatalogSection({
                   </div>
 
                   <h3 className="mt-2 font-display text-lg font-bold text-slate-900">
-                    {course.title}
+                    <a
+                      href={`/khoa-hoc/${course.slug}`}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        navigate(`/khoa-hoc/${course.slug}`);
+                      }}
+                      className="hover:text-amber-800 hover:underline underline-offset-4"
+                    >
+                      {course.title}
+                    </a>
                   </h3>
                   <p className="mt-2 text-sm leading-relaxed text-slate-600">{course.subtitle}</p>
 
@@ -218,17 +167,26 @@ export function CourseCatalogSection({
                     )}
                   </div>
 
-                  <button
-                    type="button"
-                    onClick={() => onSelectCourse(course)}
-                    className={`rounded-lg px-4 py-2 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                      course.isFeatured
-                        ? 'bg-amber-700 text-white hover:bg-amber-800'
-                        : 'bg-slate-900 text-white hover:bg-slate-800'
-                    }`}
-                  >
-                    Đăng ký học ngay
-                  </button>
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => navigate(`/khoa-hoc/${course.slug}`)}
+                      className="rounded-lg border border-stone-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-stone-100 whitespace-nowrap shrink-0 cursor-pointer"
+                    >
+                      Chi tiết
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => onSelectCourse(course)}
+                      className={`rounded-lg px-3.5 py-2 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                        course.isFeatured
+                          ? 'bg-amber-700 text-white hover:bg-amber-800'
+                          : 'bg-slate-900 text-white hover:bg-slate-800'
+                      }`}
+                    >
+                      Đăng ký
+                    </button>
+                  </div>
                 </div>
               </article>
             );

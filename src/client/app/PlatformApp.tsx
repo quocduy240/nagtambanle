@@ -1,16 +1,27 @@
 import { useEffect, useState } from 'react';
 import { INITIAL_COURSES } from '../../shared/constants/company';
 import type { CourseSummaryDto } from '../../shared/contracts/index';
-import { BookAndTestimonialsSection } from '../components/BookAndTestimonialsSection';
-import { CoachingAndFaqSection } from '../components/CoachingAndFaqSection';
-import { CourseCatalogSection } from '../components/CourseCatalogSection';
-import { HeaderNav } from '../components/HeaderNav';
-import { HeroSection } from '../components/HeroSection';
-import { OrderCheckoutModal } from '../components/OrderCheckoutModal';
-import { PillarsSection } from '../components/PillarsSection';
-import { SiteFooter } from '../components/SiteFooter';
+import { AuthProvider } from './AuthContext';
+import { RouterProvider, useRouter } from './Router';
+import { CheckoutVietQR } from '../components/CheckoutVietQR';
+import { MainLayout } from '../components/MainLayout';
+import { RetailAdvisorWidget } from '../components/ai/RetailAdvisorWidget';
+import { BlogPage } from '../pages/BlogPage';
+import { BookPage } from '../pages/BookPage';
+import { ContactPage } from '../pages/ContactPage';
+import { CourseDetailPage } from '../pages/CourseDetailPage';
+import { CoursesPage } from '../pages/CoursesPage';
+import { HomePage } from '../pages/HomePage';
+import { LeadMagnetsPage } from '../pages/LeadMagnetsPage';
+import { LoginPage } from '../pages/LoginPage';
+import { PostDetailPage } from '../pages/PostDetailPage';
+import { StudentPortalPage } from '../pages/StudentPortalPage';
+import { ThankYouPage } from '../pages/ThankYouPage';
+import { AdminDashboardPage } from '../pages/admin/AdminDashboardPage';
+import { CommunityQATab } from '../components/community/CommunityQATab';
 
-export function PlatformApp() {
+function PlatformShell() {
+  const { pathname } = useRouter();
   const [courses, setCourses] = useState<CourseSummaryDto[]>(() =>
     INITIAL_COURSES.map((item) => ({ ...item }))
   );
@@ -41,43 +52,122 @@ export function PlatformApp() {
         }
       }
     }
-    loadCourses();
+    void loadCourses();
     return () => {
       cancelled = true;
     };
   }, []);
 
-  function scrollToSection(id: string) {
-    document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
-  }
-
   const featuredCourse = courses.find((c) => c.isFeatured) ?? courses[0] ?? null;
+  const normalizedPath = pathname === '/' ? '/' : pathname.replace(/\/+$/, '');
 
-  return (
-    <div className="min-h-screen bg-stone-50 text-slate-900">
-      <HeaderNav onOpenOrderModal={() => setSelectedCourse(featuredCourse)} />
+  function renderCurrentRoute() {
+    if (normalizedPath === '/') {
+      return (
+        <HomePage
+          courses={courses}
+          loadingCourses={loadingCourses}
+          coursesError={coursesError}
+          onSelectCourse={(course) => setSelectedCourse(course)}
+        />
+      );
+    }
 
-      <main>
-        <HeroSection onSelectPrimaryAction={() => scrollToSection('khoa-hoc')} />
-        <PillarsSection />
-        <CourseCatalogSection
+    if (normalizedPath === '/khoa-hoc') {
+      return (
+        <CoursesPage
           courses={courses}
           loading={loadingCourses}
           error={coursesError}
           onSelectCourse={(course) => setSelectedCourse(course)}
-          onScrollToCoaching={() => scrollToSection('coaching')}
         />
-        <BookAndTestimonialsSection />
-        <CoachingAndFaqSection />
-      </main>
+      );
+    }
 
-      <SiteFooter />
+    if (normalizedPath.startsWith('/khoa-hoc/')) {
+      const slug = normalizedPath.replace('/khoa-hoc/', '');
+      return (
+        <CourseDetailPage
+          slug={slug}
+          fallbackCourses={courses}
+          onSelectCourse={(course) => setSelectedCourse(course)}
+        />
+      );
+    }
 
-      <OrderCheckoutModal
+    if (normalizedPath === '/sach') {
+      return <BookPage />;
+    }
+
+    if (normalizedPath === '/coaching' || normalizedPath === '/lien-he') {
+      return <ContactPage />;
+    }
+
+    if (normalizedPath === '/kien-thuc') {
+      return <BlogPage />;
+    }
+
+    if (normalizedPath.startsWith('/kien-thuc/')) {
+      const slug = normalizedPath.replace('/kien-thuc/', '');
+      return <PostDetailPage slug={slug} />;
+    }
+
+    if (normalizedPath === '/qua-tang') {
+      return <LeadMagnetsPage />;
+    }
+
+    if (normalizedPath === '/cam-on-dang-ky') {
+      return <ThankYouPage />;
+    }
+
+    if (normalizedPath === '/dang-nhap' || normalizedPath === '/login') {
+      return <LoginPage />;
+    }
+
+    if (normalizedPath === '/community') {
+      return <StudentPortalPage communityTabContent={<CommunityQATab />} />;
+    }
+
+    if (normalizedPath === '/admin') {
+      return <AdminDashboardPage courses={courses} onCoursesChanged={setCourses} />;
+    }
+
+    return (
+      <HomePage
+        courses={courses}
+        loadingCourses={loadingCourses}
+        coursesError={coursesError}
+        onSelectCourse={(course) => setSelectedCourse(course)}
+      />
+    );
+  }
+
+  return (
+    <MainLayout onQuickCheckoutFeatured={() => setSelectedCourse(featuredCourse)}>
+      {renderCurrentRoute()}
+
+      <CheckoutVietQR
         key={selectedCourse?.id ?? 'closed'}
         course={selectedCourse}
         onClose={() => setSelectedCourse(null)}
       />
-    </div>
+
+      {!normalizedPath.startsWith('/admin') && (
+        <RetailAdvisorWidget
+          courses={courses}
+          onSelectCourseForCheckout={(course) => setSelectedCourse(course)}
+        />
+      )}
+    </MainLayout>
+  );
+}
+
+export function PlatformApp() {
+  return (
+    <AuthProvider>
+      <RouterProvider>
+        <PlatformShell />
+      </RouterProvider>
+    </AuthProvider>
   );
 }

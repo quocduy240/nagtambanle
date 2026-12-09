@@ -1,4 +1,4 @@
-name = "nangtambanle-platform-v2"
+name = "nangtambanle"
 main = "src/server/index.ts"
 compatibility_date = "2026-12-01"
 compatibility_flags = ["nodejs_compat"]
@@ -24,6 +24,35 @@ run_worker_first = [
 
 [triggers]
 crons = ["0 2 * * *"] # 09:00 giờ VN hằng ngày: nhắc gia hạn khóa học + dọn đơn hết hạn
+
+[vars]
+ENVIRONMENT = "production"
+APP_URL = "https://nangtambanle.com"
+BANK_BIN = "970415"
+BANK_ACCOUNT_NO = "0909982345"
+BANK_ACCOUNT_NAME = "CONG TY TNHH TU VAN NANG TAM BAN LE"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "nangtambanle-db"
+database_id = "96fc42bc-45c0-4e89-a9fe-0f780a1f26ae"
+migrations_dir = "drizzle/migrations"
+
+[[r2_buckets]]
+binding = "STORAGE"
+bucket_name = "nangtambanle-r2"
+
+[[kv_namespaces]]
+binding = "CACHE_KV"
+id = "171d58bd388648ac85b4d30f1bc65cf6"
+
+[[durable_objects.bindings]]
+name = "ORDER_ROOM"
+class_name = "OrderRoomDO"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["OrderRoomDO"]
 
 # ============================================================================
 # MÔI TRƯỜNG STAGING (Branch: staging)
@@ -82,7 +111,7 @@ dataset = "nangtambanle_funnel_staging"
 # MÔI TRƯỜNG PRODUCTION (Branch: main)
 # ============================================================================
 [env.production]
-name = "nangtambanle-v2-prod"
+name = "nangtambanle"
 routes = [
   { pattern = "nangtambanle.com", custom_domain = true },
   { pattern = "www.nangtambanle.com", custom_domain = true }
@@ -92,22 +121,22 @@ routes = [
 ENVIRONMENT = "production"
 APP_URL = "https://nangtambanle.com"
 BANK_BIN = "970415"
-BANK_ACCOUNT_NO = "<PROD_BANK_ACCOUNT_NO>"
+BANK_ACCOUNT_NO = "0909982345"
 BANK_ACCOUNT_NAME = "CONG TY TNHH TU VAN NANG TAM BAN LE"
 
 [[env.production.d1_databases]]
 binding = "DB"
-database_name = "nangtambanle-db-prod"
-database_id = "<PROD_D1_DATABASE_ID>"
+database_name = "nangtambanle-db"
+database_id = "96fc42bc-45c0-4e89-a9fe-0f780a1f26ae"
 migrations_dir = "drizzle/migrations"
 
 [[env.production.r2_buckets]]
 binding = "STORAGE"
-bucket_name = "nangtambanle-assets-prod"
+bucket_name = "nangtambanle-r2"
 
 [[env.production.kv_namespaces]]
 binding = "CACHE_KV"
-id = "<PROD_KV_NAMESPACE_ID>"
+id = "171d58bd388648ac85b4d30f1bc65cf6"
 
 [[env.production.durable_objects.bindings]]
 name = "ORDER_ROOM"

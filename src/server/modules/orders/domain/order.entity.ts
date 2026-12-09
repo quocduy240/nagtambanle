@@ -1,4 +1,5 @@
 import type { OrderStatus } from '../../../../shared/constants/company';
+import type { VatInvoiceDto } from '../../../../shared/contracts/index';
 
 export interface OrderEntity {
   id: string;
@@ -11,6 +12,9 @@ export interface OrderEntity {
   amountVnd: number;
   paymentStatus: OrderStatus;
   qrUrl: string;
+  wsUrl: string;
+  vatInvoice: VatInvoiceDto | null;
+  paidAt: string | null;
   expiresAt: string;
   createdAt: string;
 }
@@ -23,7 +27,7 @@ export function generateOrderCode(now: Date = new Date()): string {
   return `NTBL${yy}${mm}${dd}${rand}`;
 }
 
-export function buildVietQrUrl(params: {
+export function buildVietQRUrl(params: {
   bankBin: string;
   accountNo: string;
   accountName: string;
@@ -33,6 +37,13 @@ export function buildVietQrUrl(params: {
   const encodedName = encodeURIComponent(params.accountName);
   const encodedInfo = encodeURIComponent(params.orderCode);
   return `https://img.vietqr.io/image/${params.bankBin}-${params.accountNo}-compact2.png?amount=${params.amountVnd}&addInfo=${encodedInfo}&accountName=${encodedName}`;
+}
+
+export const buildVietQrUrl = buildVietQRUrl;
+
+export function extractOrderCodeFromTransfer(transferContent: string): string | null {
+  const match = transferContent.toUpperCase().match(/NTBL\d{10}/);
+  return match ? match[0] : null;
 }
 
 export function calculateOrderExpirationIso(now: Date = new Date(), ttlMinutes = 30): string {
